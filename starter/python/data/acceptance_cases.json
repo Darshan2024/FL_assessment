@@ -1,0 +1,292 @@
+{
+  "note": "Acceptance cases for the Helios EDD service. Eleven cases: nine carry an expected order-level delivery date, computed under the semantics below. The other two (D1, D2) are marked open and carry no expected value at all - they are judgement calls for you to make, implement deterministically, and write down.",
+  "semantics": {
+    "pick_date": "Local date at the ship-from warehouse when the order can be picked. At or after the local cutoff, or on a non-working day, roll forward to the next working day.",
+    "edd": "pick_date plus edd_delay_business_days, counted in the ship-from warehouse's working days and skipping its holidays.",
+    "backorder": "If the chosen warehouse cannot cover the line quantity, the clock starts at the later of pick_date and the expected receipt date.",
+    "order_edd": "The latest line-level EDD in the order.",
+    "fallback_warehouse": "Where no rule exists you must also decide which warehouse ships the line. Stock position differs between candidate warehouses, so a choice made on geography alone can land on a backorder that a better-stocked site in the same region would avoid. Check what the site actually holds."
+  },
+  "cases": [
+    {
+      "case_id": "A1",
+      "name": "Happy path, single line, no weekend crossed",
+      "request": {
+        "cart_id": "A1",
+        "requested_at": "2026-09-08T15:00:00Z",
+        "destination": {
+          "country": "US",
+          "province": "",
+          "region": "AMER-West",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "ACC-003",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": "2026-09-11",
+      "open": false,
+      "notes": "Baseline. A rule exists, stock is on hand, the promise window contains no weekend or holiday."
+    },
+    {
+      "case_id": "A2",
+      "name": "Happy path, EMEA",
+      "request": {
+        "cart_id": "A2",
+        "requested_at": "2026-09-14T09:00:00Z",
+        "destination": {
+          "country": "DE",
+          "province": "",
+          "region": "EMEA",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "MAT-005",
+            "quantity": 2
+          }
+        ]
+      },
+      "expected_order_edd": "2026-09-17",
+      "open": false,
+      "notes": "Baseline for a second region and warehouse."
+    },
+    {
+      "case_id": "B1",
+      "name": "Business days, not calendar days",
+      "request": {
+        "cart_id": "B1",
+        "requested_at": "2026-09-08T15:00:00Z",
+        "destination": {
+          "country": "US",
+          "province": "",
+          "region": "AMER-East",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "MAT-001",
+            "quantity": 2
+          }
+        ]
+      },
+      "expected_order_edd": "2026-09-17",
+      "open": false,
+      "notes": "edd_delay_business_days means business days, not calendar days. This window crosses a weekend."
+    },
+    {
+      "case_id": "B2",
+      "name": "Order placed after the warehouse cutoff",
+      "request": {
+        "cart_id": "B2",
+        "requested_at": "2026-09-08T21:30:00Z",
+        "destination": {
+          "country": "US",
+          "province": "",
+          "region": "AMER-West",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "ACC-003",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": "2026-09-14",
+      "open": false,
+      "notes": "14:30 local at WH-US-WEST, which cuts off at 14:00. The order cannot be picked until the next working day."
+    },
+    {
+      "case_id": "B3",
+      "name": "Warehouse holidays and non-standard working days",
+      "request": {
+        "cart_id": "B3",
+        "requested_at": "2026-09-29T02:00:00Z",
+        "destination": {
+          "country": "JP",
+          "province": "",
+          "region": "APAC",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "ACC-001",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": "2026-10-06",
+      "open": false,
+      "notes": "Ships from WH-CN, which works Saturdays and is closed 1-3 October."
+    },
+    {
+      "case_id": "C1",
+      "name": "No lead-time rule exists for this sku/destination/method",
+      "request": {
+        "cart_id": "C1",
+        "requested_at": "2026-09-14T09:00:00Z",
+        "destination": {
+          "country": "GB",
+          "province": "",
+          "region": "EMEA",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "ACC-012",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": "2026-10-02",
+      "open": false,
+      "notes": "ACC-012 has no rows in the rules table at all, so the global safe delay of 14 business days applies. Note that ACC-012 is out of stock at WH-UK: the expected value assumes you source the line from a warehouse that can actually cover it. A fallback that picks WH-UK on geography alone returns 2026-10-26 - if that is your answer, say so and this case is yours to redefine."
+    },
+    {
+      "case_id": "C2",
+      "name": "Backordered line with a scheduled receipt",
+      "request": {
+        "cart_id": "C2",
+        "requested_at": "2026-09-03T21:10:00Z",
+        "destination": {
+          "country": "DE",
+          "province": "",
+          "region": "EMEA",
+          "postal_code": ""
+        },
+        "shipping_method": "freight",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "PRN-003",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": "2026-10-26",
+      "open": false,
+      "notes": "Out of stock at every warehouse. The promise must start from the inbound receipt, not from today."
+    },
+    {
+      "case_id": "C3",
+      "name": "Multi-line order, one line with a rule and one without",
+      "request": {
+        "cart_id": "C3",
+        "requested_at": "2026-12-23T15:00:00Z",
+        "destination": {
+          "country": "US",
+          "province": "",
+          "region": "AMER-East",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "MAT-001",
+            "quantity": 1
+          },
+          {
+            "line_no": 2,
+            "sku": "ACC-012",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": "2027-01-14",
+      "open": false,
+      "notes": "One order-level date. Which line governs it is your call, but state it. The expected value assumes 'wait and consolidate' - the order arrives when its slowest line arrives. The window crosses the year-end holidays."
+    },
+    {
+      "case_id": "C4",
+      "name": "Storefront method that is not in the mapping table",
+      "request": {
+        "cart_id": "C4",
+        "requested_at": "2026-09-04T02:30:00Z",
+        "destination": {
+          "country": "AU",
+          "province": "",
+          "region": "APAC",
+          "postal_code": ""
+        },
+        "shipping_method": "economy",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "MAT-001",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": "2026-09-10",
+      "open": false,
+      "notes": "'economy' is a new method. It does have a row in shipping_method_map.csv. The service must not fail. The expected value assumes you fall back to Ground; if you choose to decline the quote instead, say so and this case is yours to redefine."
+    },
+    {
+      "case_id": "D1",
+      "name": "OPEN - conflicting rules at the same priority",
+      "request": {
+        "cart_id": "D1",
+        "requested_at": "2026-09-14T09:00:00Z",
+        "destination": {
+          "country": "GB",
+          "province": "",
+          "region": "EMEA",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "MAT-003",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": null,
+      "open": true,
+      "notes": "Decide how to resolve when the data implies multiple possible results. Explain your choice and how you implemented it."
+    },
+    {
+      "case_id": "D2",
+      "name": "OPEN - backordered with no scheduled receipt",
+      "request": {
+        "cart_id": "D2",
+        "requested_at": "2026-09-04T02:30:00Z",
+        "destination": {
+          "country": "AU",
+          "province": "",
+          "region": "APAC",
+          "postal_code": ""
+        },
+        "shipping_method": "standard",
+        "lines": [
+          {
+            "line_no": 1,
+            "sku": "MAT-007",
+            "quantity": 1
+          }
+        ]
+      },
+      "expected_order_edd": null,
+      "open": true,
+      "notes": "Decide how to resolve when the data does not determine a result. Explain your choice and how the customer should be notified."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+warehouse_id,location,region
+WH-US-EAST,"Easton, PA",AMER-East
+WH-US-WEST,"Reno, NV",AMER-West
+WH-UK,"Reading, UK",EMEA
+WH-DE,"Hannover, DE",EMEA
+WH-CN,"Shenzhen, CN",APAC

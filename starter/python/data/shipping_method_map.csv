@@ -1,0 +1,7 @@
+storefront_code,storefront_label,rules_shipping_method,historical_shipping_method
+standard,Standard Shipping,Ground,parcel-standard
+express,Express Shipping,Express,parcel-express
+freight,Freight,Freight,freight-standard
+dock-delivery,Dock Delivery (appointment),Dock Delivery,
+economy,Economy Shipping (new for launch),,
+will-call,Warehouse Pickup,,

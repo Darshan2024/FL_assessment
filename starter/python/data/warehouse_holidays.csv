@@ -1,0 +1,28 @@
+warehouse_id,date,holiday_name
+WH-US-EAST,2026-09-07,Labor Day
+WH-US-WEST,2026-09-07,Labor Day
+WH-US-EAST,2026-11-26,Thanksgiving
+WH-US-WEST,2026-11-26,Thanksgiving
+WH-US-EAST,2026-11-27,Day after Thanksgiving
+WH-US-EAST,2026-12-25,Christmas Day
+WH-US-WEST,2026-12-25,Christmas Day
+WH-US-EAST,2027-01-01,New Year's Day
+WH-US-WEST,2027-01-01,New Year's Day
+WH-UK,2026-08-31,Summer Bank Holiday
+WH-UK,2026-12-25,Christmas Day
+WH-UK,2026-12-28,Boxing Day (substitute)
+WH-UK,2027-01-01,New Year's Day
+WH-DE,2026-10-03,Tag der Deutschen Einheit
+WH-DE,2026-12-25,1. Weihnachtstag
+WH-DE,2026-12-26,2. Weihnachtstag
+WH-DE,2027-01-01,Neujahr
+WH-CN,2026-10-01,National Day
+WH-CN,2026-10-02,National Day
+WH-CN,2026-10-03,National Day
+WH-CN,2027-02-06,Spring Festival
+WH-CN,2027-02-07,Spring Festival
+WH-CN,2027-02-08,Spring Festival
+WH-CN,2027-02-09,Spring Festival
+WH-CN,2027-02-10,Spring Festival
+WH-CN,2027-02-11,Spring Festival
+WH-CN,2027-02-12,Spring Festival

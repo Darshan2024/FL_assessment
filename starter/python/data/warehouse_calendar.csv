@@ -1,0 +1,6 @@
+warehouse_id,timezone,cutoff_local_time,working_days,notes
+WH-US-EAST,America/New_York,16:00,Mon-Fri,Orders placed after cutoff are picked the next working day
+WH-US-WEST,America/Los_Angeles,14:00,Mon-Fri,Earlier cutoff - carrier pickup is early afternoon
+WH-UK,Europe/London,15:00,Mon-Fri,
+WH-DE,Europe/Berlin,15:00,Mon-Fri,
+WH-CN,Asia/Shanghai,11:00,Mon-Sat,Ships Saturdays; closed for Spring Festival - see holidays

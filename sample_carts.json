@@ -1,0 +1,87 @@
+{
+  "note": "Representative request payloads from the storefront. Field shapes are stable; values are examples. 'requested_at' is the customer's order moment in UTC.",
+  "carts": [
+    {
+      "cart_id": "C-0001",
+      "requested_at": "2026-09-03T18:40:00Z",
+      "destination": {
+        "country": "US",
+        "province": "MA",
+        "region": "AMER-East",
+        "postal_code": "02143"
+      },
+      "shipping_method": "standard",
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "MAT-001",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "cart_id": "C-0002",
+      "requested_at": "2026-09-03T21:10:00Z",
+      "destination": {
+        "country": "DE",
+        "province": "NI",
+        "region": "EMEA",
+        "postal_code": "30159"
+      },
+      "shipping_method": "freight",
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "PRN-003",
+          "quantity": 1
+        },
+        {
+          "line_no": 2,
+          "sku": "MAT-005",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "cart_id": "C-0003",
+      "requested_at": "2026-12-23T09:00:00Z",
+      "destination": {
+        "country": "GB",
+        "province": "",
+        "region": "EMEA",
+        "postal_code": "RG1 1AA"
+      },
+      "shipping_method": "standard",
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "MAT-003",
+          "quantity": 1
+        },
+        {
+          "line_no": 2,
+          "sku": "ACC-012",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "cart_id": "C-0004",
+      "requested_at": "2026-09-04T02:30:00Z",
+      "destination": {
+        "country": "AU",
+        "province": "NSW",
+        "region": "APAC",
+        "postal_code": "2000"
+      },
+      "shipping_method": "economy",
+      "lines": [
+        {
+          "line_no": 1,
+          "sku": "MAT-007",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

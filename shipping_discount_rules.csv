@@ -1,0 +1,9 @@
+rule_type,scope,condition,value,notes
+free_shipping,region:US,order_subtotal_usd >= 200,free,Excludes Printer category
+free_shipping,region:EU,order_subtotal_usd >= 300,free,EUR threshold approximated in USD
+free_shipping,market:promo_BTS,order_subtotal_usd >= 150,free,"Back-to-school promo, manual on/off"
+markup,method:Express,rate * 1.15,+15%,"Applied in storefront script, not the rate app"
+markup,method:Freight,rate + 25,+$25 handling,Applied in rate table for some zones only - inconsistent
+surcharge,region:APAC,rate + 18,+$18,Remote handling; sometimes waived manually
+free_shipping,customer_group:Channel,always,free,Partners ship on own account - overlaps WH pickup rules
+cap,method:Ground,rate <= 75,cap $75,Added ad hoc after a pricing complaint

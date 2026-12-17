@@ -1,0 +1,73 @@
+dest_zone,shipping_method,weight_min_kg,weight_max_kg,rate,currency
+US-East,Ground,0,1,8.33,USD
+US-East,Ground,1,5,13.19,USD
+US-East,Ground,5,20,16.29,USD
+US-East,Express,0,1,23.04,USD
+US-East,Express,1,5,27.03,USD
+US-East,Express,5,20,29.59,USD
+US-East,Freight,5,20,58.16,USD
+US-East,Freight,20,50,72.27,USD
+US-East,Freight,50,,109.11,USD
+US-East,Dock Delivery,5,20,55.61,USD
+US-East,Dock Delivery,20,50,72.02,USD
+US-East,Dock Delivery,50,,110.18,USD
+US-West,Ground,0,1,10.77,USD
+US-West,Ground,1,5,16.03,USD
+US-West,Ground,5,20,17.34,USD
+US-West,Express,0,1,22.21,USD
+US-West,Express,1,5,28.61,USD
+US-West,Express,5,20,29.91,USD
+US-West,Freight,5,20,60.5,USD
+US-West,Freight,20,50,81.21,USD
+US-West,Freight,50,,119.3,USD
+US-West,Dock Delivery,5,20,61.07,USD
+US-West,Dock Delivery,20,50,83.14,USD
+US-West,Dock Delivery,50,,120.29,USD
+Canada,Ground,0,1,15.86,USD
+Canada,Ground,1,5,13.43,USD
+Canada,Ground,5,20,24.5,USD
+Canada,Express,0,1,28.86,USD
+Canada,Express,1,5,33.2,USD
+Canada,Express,5,20,38.76,USD
+Canada,Freight,5,20,77.4,USD
+Canada,Freight,20,50,104.58,USD
+Canada,Freight,50,,151.71,USD
+Canada,Dock Delivery,5,20,81.35,USD
+Canada,Dock Delivery,20,50,105.92,USD
+Canada,Dock Delivery,50,,152.13,USD
+UK,Ground,0,1,19.76,USD
+UK,Ground,1,5,21.26,USD
+UK,Ground,5,20,28.78,USD
+UK,Express,0,1,40.59,USD
+UK,Express,1,5,42.48,USD
+UK,Express,5,20,49.77,USD
+UK,Freight,5,20,98.91,USD
+UK,Freight,20,50,133.31,USD
+UK,Freight,50,,195.27,USD
+UK,Dock Delivery,5,20,102.15,USD
+UK,Dock Delivery,20,50,133.89,USD
+UK,Dock Delivery,50,,197.48,USD
+EU,Ground,0,1,17.78,USD
+EU,Ground,1,5,21.69,USD
+EU,Ground,5,20,29.63,USD
+EU,Express,0,1,43.46,USD
+EU,Express,1,5,44.8,USD
+EU,Express,5,20,52.81,USD
+EU,Freight,5,20,107.48,USD
+EU,Freight,20,50,136.9,USD
+EU,Freight,50,,209.32,USD
+EU,Dock Delivery,5,20,107.39,USD
+EU,Dock Delivery,20,50,141.07,USD
+EU,Dock Delivery,50,,210.94,USD
+APAC,Ground,0,1,24.66,USD
+APAC,Ground,1,5,24.43,USD
+APAC,Ground,5,20,36.65,USD
+APAC,Express,0,1,55.82,USD
+APAC,Express,1,5,60.88,USD
+APAC,Express,5,20,69.86,USD
+APAC,Freight,5,20,143.11,USD
+APAC,Freight,20,50,187.5,USD
+APAC,Freight,50,,280.91,USD
+APAC,Dock Delivery,5,20,143.59,USD
+APAC,Dock Delivery,20,50,188.67,USD
+APAC,Dock Delivery,50,,282.38,USD

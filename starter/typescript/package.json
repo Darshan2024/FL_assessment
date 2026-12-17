@@ -1,0 +1,16 @@
+{
+  "name": "helios-delivery-date-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Helios Instruments — Delivery Date Service (case study starter)",
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "start": "tsx src/api.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "@types/node": "^22.9.0"
+  }
+}

@@ -1,0 +1,4 @@
+category,assumed_lead_time_days,note
+Printer,12,Single global value currently used to set the promised delivery date
+Material,6,Single global value currently used to set the promised delivery date
+Accessory,5,Single global value currently used to set the promised delivery date
