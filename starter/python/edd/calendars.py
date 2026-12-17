@@ -1,11 +1,11 @@
 """Warehouse calendar arithmetic.
 
-Timezone conversion is done for you (`to_local`). The rest of this module is the
-version that shipped in a hurry — see the TODOs.
+Everything here is per warehouse: its timezone, local cutoff, working weekdays
+and holidays. No rule or stock logic lives in this module.
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from .data import CALENDARS, HOLIDAYS
@@ -23,17 +23,20 @@ def to_local(requested_at: str, timezone: str) -> datetime:
 
 
 def working_weekdays(warehouse_id: str) -> set[int]:
-    """Which weekday numbers (0=Mon) this warehouse works.
-
-    TODO: warehouse_calendar.csv has a `working_days` column, e.g. 'Mon-Fri' or
-    'Mon-Sat'. This function ignores it and assumes everyone is Mon-Fri.
-    """
-    return {0, 1, 2, 3, 4}
+    """Which weekday numbers (0=Mon) this warehouse works, from `working_days`
+    such as 'Mon-Fri', 'Mon-Sat' or 'Mon,Wed,Fri'."""
+    days: set[int] = set()
+    for part in CALENDARS[warehouse_id]["working_days"].split(","):
+        first, _, last = part.strip().partition("-")
+        start = WEEKDAY_NAMES.index(first)
+        end = WEEKDAY_NAMES.index(last or first)
+        days.update(range(start, end + 1))
+    return days
 
 
 def is_working_day(warehouse_id: str, day: date) -> bool:
-    """TODO: warehouse_holidays.csv exists and is not consulted here."""
-    return day.weekday() in working_weekdays(warehouse_id)
+    return (day.weekday() in working_weekdays(warehouse_id)
+            and day not in HOLIDAYS.get(warehouse_id, set()))
 
 
 def next_working_day(warehouse_id: str, day: date) -> date:
@@ -44,19 +47,21 @@ def next_working_day(warehouse_id: str, day: date) -> date:
 
 
 def add_business_days(warehouse_id: str, start: date, n: int) -> date:
-    """Add `n` business days to `start`.
-
-    TODO: this adds calendar days. The rules table column is named
-    `edd_delay_business_days`.
-    """
-    return start + timedelta(days=n)
+    """Add `n` of this warehouse's working days to `start` (start itself not counted)."""
+    day = start
+    while n > 0:
+        day += timedelta(days=1)
+        if is_working_day(warehouse_id, day):
+            n -= 1
+    return day
 
 
 def pick_date(warehouse_id: str, requested_at: str) -> date:
-    """The date the warehouse can first pick this order.
-
-    TODO: warehouse_calendar.csv has a `cutoff_local_time`. Orders placed at or
-    after the cutoff cannot be picked that day. This function ignores the cutoff
-    and the local timezone entirely — it just takes the UTC date.
-    """
-    return datetime.fromisoformat(requested_at.replace("Z", "+00:00")).date()
+    """The date the warehouse can first pick this order: its local date, moved to
+    the next day at or after the local cutoff, then to the next working day."""
+    cal = CALENDARS[warehouse_id]
+    local = to_local(requested_at, cal["timezone"])
+    day = local.date()
+    if local.time() >= time.fromisoformat(cal["cutoff_local_time"]):
+        day += timedelta(days=1)
+    return next_working_day(warehouse_id, day)
