@@ -76,3 +76,10 @@ def test_order_with_an_unpromisable_line_has_no_firm_date():
 def test_empty_cart_has_no_dates():
     q = quote(_cart())
     assert q.order_edd is None and q.indicative_order_date is None
+
+
+def test_unknown_sku_is_quoted_without_a_date_not_a_crash():
+    q = quote({**_cart(), "lines": [{"line_no": 1, "sku": "NOPE-999", "quantity": 1}]})
+    line = q.lines[0]
+    assert line.estimated_delivery_date is None and line.indicative_delivery_date is None
+    assert any("not in the product catalogue" in n for n in line.notes)

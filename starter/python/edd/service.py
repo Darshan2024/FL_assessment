@@ -199,12 +199,16 @@ def quote_line(line: dict, destination: dict, storefront_method: str,
                          f"{chosen.receipt['expected_receipt_date'].isoformat()}")
         else:
             # D2: no supply date, so no promise; give a labelled estimate from history.
-            lag = BACKORDER_LAG_P90_DAYS[PRODUCTS[sku]["category"]]
-            indicative = add_business_days(chosen.warehouse,
-                                           chosen.pick + timedelta(days=lag), chosen.delay)
-            notes.append(f"Currently out of stock. Usually ships within about "
-                         f"{math.ceil(lag / 7)} weeks. We'll email you a confirmed delivery "
-                         f"date as soon as restock is scheduled.")
+            if sku not in PRODUCTS:
+                notes.append(f"sku {sku} is not in the product catalogue")
+            lag = BACKORDER_LAG_P90_DAYS.get(PRODUCTS.get(sku, {}).get("category"))
+            usually = ""
+            if lag:
+                indicative = add_business_days(chosen.warehouse,
+                                               chosen.pick + timedelta(days=lag), chosen.delay)
+                usually = f" Usually ships within about {math.ceil(lag / 7)} weeks."
+            notes.append(f"Currently out of stock.{usually} We'll email you a confirmed "
+                         f"delivery date as soon as restock is scheduled.")
 
     return LineQuote(
         line_no=line["line_no"],
