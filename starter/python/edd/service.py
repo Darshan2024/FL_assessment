@@ -1,16 +1,15 @@
 """The Delivery Date Service.
 
-This is the shape of the thing, with the easy path working and the hard cases
-not. Read the TODOs, then read the acceptance cases in
-data/acceptance_cases.json and make them pass.
-
-You are free to restructure any of this. Deleting it and starting over is a
-legitimate choice — say so in your write-up if you do.
+Per line: map the shipping method, resolve lead-time rules, choose a warehouse
+using stock and inbound receipts, then count the delay on that warehouse's
+calendar (edd/calendars.py). Per order: the slowest line's date.
+The judgement calls (D1, D2, fallbacks) are recorded in decisions.md.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 from .calendars import add_business_days, pick_date
 from .data import (GLOBAL_SAFE_DELAY_BUSINESS_DAYS, INVENTORY, METHOD_MAP, PRODUCTS,
@@ -18,6 +17,11 @@ from .data import (GLOBAL_SAFE_DELAY_BUSINESS_DAYS, INVENTORY, METHOD_MAP, PRODU
 
 # DEC-006: closest mapped method to an unmapped parcel option, and what C4 expects.
 FALLBACK_SHIPPING_METHOD = "Ground"
+
+# D2: 90th percentile of order -> ship calendar days for backordered lines, by
+# category, from shipments.csv (Nov 2024 - Apr 2026; 333 / 277 / 62 lines).
+# shortcut: static snapshot of history, recompute when shipments.csv is refreshed.
+BACKORDER_LAG_P90_DAYS = {"Printer": 39, "Material": 17, "Accessory": 13}
 
 # Built once at import: one dict lookup per line instead of scanning every rule.
 RULE_INDEX: dict[tuple[str, str, str, str], list[dict]] = {}
@@ -39,15 +43,18 @@ class LineQuote:
     estimated_delivery_date: date | None
     ship_from_warehouse: str | None
     source: str                 # 'rule' | 'global_fallback'
-    stock_state: str            # 'in_stock' | 'backordered' | 'unknown'
+    stock_state: str            # 'in_stock' | 'backordered'
     notes: list[str] = field(default_factory=list)
+    # D2: an estimate from history, set only when there is no firm date. Never a promise.
+    indicative_delivery_date: date | None = None
 
 
 @dataclass
 class OrderQuote:
     cart_id: str | None
-    order_edd: date | None
+    order_edd: date | None      # None when any line can't be promised
     lines: list[LineQuote]
+    indicative_order_date: date | None = None   # set only when order_edd is None
 
 
 def resolve_shipping_method(storefront_code: str) -> tuple[str, str | None]:
@@ -181,6 +188,7 @@ def quote_line(line: dict, destination: dict, storefront_method: str,
         notes.append(f"no lead-time rule; global safe delay of "
                      f"{GLOBAL_SAFE_DELAY_BUSINESS_DAYS} business days from {chosen.warehouse}")
 
+    indicative = None
     if chosen.start == chosen.pick:
         stock_state = "in_stock"
     else:
@@ -189,6 +197,14 @@ def quote_line(line: dict, destination: dict, storefront_method: str,
             notes.append(f"backordered at {chosen.warehouse}: clock starts at the "
                          f"{chosen.receipt['confidence']} receipt on "
                          f"{chosen.receipt['expected_receipt_date'].isoformat()}")
+        else:
+            # D2: no supply date, so no promise; give a labelled estimate from history.
+            lag = BACKORDER_LAG_P90_DAYS[PRODUCTS[sku]["category"]]
+            indicative = add_business_days(chosen.warehouse,
+                                           chosen.pick + timedelta(days=lag), chosen.delay)
+            notes.append(f"Currently out of stock. Usually ships within about "
+                         f"{math.ceil(lag / 7)} weeks. We'll email you a confirmed delivery "
+                         f"date as soon as restock is scheduled.")
 
     return LineQuote(
         line_no=line["line_no"],
@@ -198,23 +214,26 @@ def quote_line(line: dict, destination: dict, storefront_method: str,
         source=source,
         stock_state=stock_state,
         notes=notes,
+        indicative_delivery_date=indicative,
     )
 
 
 def quote(cart: dict) -> OrderQuote:
-    """Quote a whole cart.
-
-    TODO: `order_edd` takes the first line's date. A three-line order where line
-    3 is backordered until November will currently promise the customer the
-    date of line 1.
-    """
+    """Quote a whole cart: "wait and consolidate", so the order arrives with its
+    slowest line. If any line has no firm date, the order has none either, and
+    the indicative date covers every line (firm or estimated)."""
     lines = [
         quote_line(line, cart["destination"], cart["shipping_method"],
                    cart["requested_at"])
         for line in cart["lines"]
     ]
+    firm = [l.estimated_delivery_date for l in lines]
+    if lines and None not in firm:
+        return OrderQuote(cart_id=cart.get("cart_id"), order_edd=max(firm), lines=lines)
+    either = [l.estimated_delivery_date or l.indicative_delivery_date for l in lines]
     return OrderQuote(
         cart_id=cart.get("cart_id"),
-        order_edd=lines[0].estimated_delivery_date if lines else None,
+        order_edd=None,
         lines=lines,
+        indicative_order_date=max(either) if lines and None not in either else None,
     )

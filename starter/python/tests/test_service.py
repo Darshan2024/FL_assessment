@@ -1,7 +1,7 @@
 """Unit tests for rule resolution and the shipping-method fallback."""
 from datetime import date
 
-from edd.service import data_issues, find_rules, resolve_shipping_method, supply_start
+from edd.service import data_issues, find_rules, quote, resolve_shipping_method, supply_start
 
 
 def test_mapped_method_has_no_note():
@@ -55,3 +55,24 @@ def test_future_receipt_moves_the_start():
 def test_no_receipt_or_not_enough_means_no_start():
     assert supply_start("MAT-007", "WH-CN", 1, date(2026, 9, 4)) == (None, None)
     assert supply_start("MAT-003", "WH-UK", 121, date(2026, 9, 14)) == (None, None)
+
+
+# --- order assembly ----------------------------------------------------------
+
+
+def _cart(*skus):
+    return {"cart_id": "T", "requested_at": "2026-09-04T02:30:00Z",
+            "destination": {"country": "AU", "region": "APAC"}, "shipping_method": "standard",
+            "lines": [{"line_no": i, "sku": s, "quantity": 1} for i, s in enumerate(skus, 1)]}
+
+
+def test_order_with_an_unpromisable_line_has_no_firm_date():
+    q = quote(_cart("MAT-007", "MAT-001"))       # MAT-007: no stock, no receipt (D2)
+    firm = q.lines[1].estimated_delivery_date
+    assert q.order_edd is None
+    assert q.indicative_order_date == max(firm, q.lines[0].indicative_delivery_date)
+
+
+def test_empty_cart_has_no_dates():
+    q = quote(_cart())
+    assert q.order_edd is None and q.indicative_order_date is None
