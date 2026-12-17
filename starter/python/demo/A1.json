@@ -1,0 +1,18 @@
+{
+  "cart_id": "A1",
+  "requested_at": "2026-09-08T15:00:00Z",
+  "destination": {
+    "country": "US",
+    "province": "",
+    "region": "AMER-West",
+    "postal_code": ""
+  },
+  "shipping_method": "standard",
+  "lines": [
+    {
+      "line_no": 1,
+      "sku": "ACC-003",
+      "quantity": 1
+    }
+  ]
+}

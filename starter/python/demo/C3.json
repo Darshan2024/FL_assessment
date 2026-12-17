@@ -1,0 +1,23 @@
+{
+  "cart_id": "C3",
+  "requested_at": "2026-12-23T15:00:00Z",
+  "destination": {
+    "country": "US",
+    "province": "",
+    "region": "AMER-East",
+    "postal_code": ""
+  },
+  "shipping_method": "standard",
+  "lines": [
+    {
+      "line_no": 1,
+      "sku": "MAT-001",
+      "quantity": 1
+    },
+    {
+      "line_no": 2,
+      "sku": "ACC-012",
+      "quantity": 1
+    }
+  ]
+}

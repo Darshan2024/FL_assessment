@@ -1,0 +1,18 @@
+{
+  "cart_id": "D1",
+  "requested_at": "2026-09-14T09:00:00Z",
+  "destination": {
+    "country": "GB",
+    "province": "",
+    "region": "EMEA",
+    "postal_code": ""
+  },
+  "shipping_method": "standard",
+  "lines": [
+    {
+      "line_no": 1,
+      "sku": "MAT-003",
+      "quantity": 1
+    }
+  ]
+}

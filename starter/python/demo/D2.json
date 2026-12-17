@@ -1,0 +1,18 @@
+{
+  "cart_id": "D2",
+  "requested_at": "2026-09-04T02:30:00Z",
+  "destination": {
+    "country": "AU",
+    "province": "",
+    "region": "APAC",
+    "postal_code": ""
+  },
+  "shipping_method": "standard",
+  "lines": [
+    {
+      "line_no": 1,
+      "sku": "MAT-007",
+      "quantity": 1
+    }
+  ]
+}

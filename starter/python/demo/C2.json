@@ -1,0 +1,18 @@
+{
+  "cart_id": "C2",
+  "requested_at": "2026-09-03T21:10:00Z",
+  "destination": {
+    "country": "DE",
+    "province": "",
+    "region": "EMEA",
+    "postal_code": ""
+  },
+  "shipping_method": "freight",
+  "lines": [
+    {
+      "line_no": 1,
+      "sku": "PRN-003",
+      "quantity": 1
+    }
+  ]
+}
