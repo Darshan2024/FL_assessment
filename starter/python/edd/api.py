@@ -13,7 +13,7 @@ from dataclasses import asdict
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from .service import quote
+from .service import data_issues, quote
 
 
 def _encode(obj):
@@ -43,5 +43,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    for issue in data_issues():
+        print(f"data issue: {issue}")
     print("listening on http://localhost:8080/quote")
     HTTPServer(("127.0.0.1", 8080), Handler).serve_forever()
