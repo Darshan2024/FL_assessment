@@ -1,5 +1,7 @@
 """Unit tests for rule resolution and the shipping-method fallback."""
-from edd.service import data_issues, find_rules, resolve_shipping_method
+from datetime import date
+
+from edd.service import data_issues, find_rules, resolve_shipping_method, supply_start
 
 
 def test_mapped_method_has_no_note():
@@ -31,3 +33,25 @@ def test_data_issues_name_the_known_gaps():
     text = "\n".join(data_issues())
     for expected in ("MAT-003/GB/EMEA/Ground", "ACC-012", "'economy'", "'will-call'"):
         assert expected in text
+
+
+# --- stock (DEC-004) ---------------------------------------------------------
+
+
+def test_on_hand_covers_starts_at_pick_date():
+    assert supply_start("MAT-003", "WH-DE", 1, date(2026, 9, 14)) == (date(2026, 9, 14), None)
+
+
+def test_receipt_already_landed_counts_as_available():
+    start, receipt = supply_start("MAT-003", "WH-UK", 1, date(2026, 9, 14))  # 0 on hand, 120 in on 9/2
+    assert start == date(2026, 9, 14) and receipt["expected_receipt_date"] == date(2026, 9, 2)
+
+
+def test_future_receipt_moves_the_start():
+    start, _ = supply_start("PRN-003", "WH-DE", 1, date(2026, 9, 4))
+    assert start == date(2026, 10, 12)
+
+
+def test_no_receipt_or_not_enough_means_no_start():
+    assert supply_start("MAT-007", "WH-CN", 1, date(2026, 9, 4)) == (None, None)
+    assert supply_start("MAT-003", "WH-UK", 121, date(2026, 9, 14)) == (None, None)
