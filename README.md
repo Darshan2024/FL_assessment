@@ -1,6 +1,47 @@
 # Helios Instruments — Delivery Date Service
 
-> **Submission:** this is the original brief, left as it was. For what I changed, how to run it (all 42 tests pass) and the D1/D2 decisions, see [WRITEUP.md](WRITEUP.md) and [decisions.md](decisions.md).
+> **Submission:** everything below the line further down is the original brief, left as it was (its "11 pass, 10 fail" describes the starter). For what I changed and the D1/D2 decisions, see [WRITEUP.md](WRITEUP.md) and [decisions.md](decisions.md).
+
+## How to run the submission
+
+Python 3.11+. From the repo root:
+
+**1. Set up and test**
+
+```bash
+cd starter/python
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pytest -v                          # expect: 42 passed
+```
+
+**2. Start the demo API** (it keeps running in this terminal)
+
+```bash
+python -m edd.api                  # serves http://localhost:8080
+PORT=8081 python -m edd.api        # if 8080 is taken (PowerShell: $env:PORT=8081; python -m edd.api)
+```
+
+It prints any data issues it finds (rule ties, SKUs without rules, unmapped methods) at startup.
+
+**3. Send a cart** (in a second terminal, from `starter/python`; use your port)
+
+```bash
+curl -s localhost:8080/quote --data-binary @demo/A1.json    # Windows: curl.exe, same arguments
+```
+
+Sample carts in `demo/`: `A1`, `C2`, `C3`, `D1`, `D2`. Expected:
+
+| Cart | Result |
+|---|---|
+| A1 | `order_edd` 2026-09-11 from WH-US-WEST |
+| C2 | 2026-10-26 (backordered; clock starts at the 2026-10-12 receipt at WH-DE) |
+| C3 | 2027-01-14 (slowest of two lines) |
+| D1 | 2026-09-22 from WH-DE, with a note naming the rule conflict |
+| D2 | `order_edd` null, `indicative_order_date` 2026-09-28, out-of-stock message |
+
+---
 
 You've inherited a service. Your job is to make it work right, and with new requirements.
 

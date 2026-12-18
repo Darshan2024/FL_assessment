@@ -4,13 +4,16 @@
 
 ## Run it
 
+Full steps, with Windows variants and the expected result for each sample cart, are at the top of [`README.md`](README.md#how-to-run-the-submission). In short:
+
 ```bash
 cd starter/python
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -v
+pytest -v                                           # expect: 42 passed
 python -m edd.api                                   # PORT=8081 python -m edd.api if 8080 is taken
-curl -s localhost:8080/quote -d @demo/D2.json       # also demo/A1, C2, C3, D1
+# in a second terminal, from starter/python:
+curl -s localhost:8080/quote --data-binary @demo/D2.json   # also demo/A1, C2, C3, D1
 ```
 
 ## What I changed
