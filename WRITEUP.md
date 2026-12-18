@@ -73,13 +73,13 @@ For D2 that gives **about 2026-09-28**. The customer sees: *"Currently out of st
 
 **A hosted service, not the theme or a Shopify Function:**
 - **Not the theme:** it can't hold rules or stock.
-- **Not a Function:** Functions are sandboxed and can't call out to inventory or the ERP.
+- **Not a Function:** Functions are built for fast, small decisions on data Shopify passes them. Network access exists only for a few Function APIs, mostly on enterprise plans and enabled by Shopify, and not for delivery customization. A rules engine with calendars and stock belongs in its own service.
 
 The storefront calls the service:
 - on the product page, through an app proxy
-- at checkout, through a checkout UI extension that shows the date
+- at checkout, through a checkout UI extension with `network_access` enabled. Shipping-step extensions need Shopify Plus; on other plans, show the date on the product page and in the confirmation instead.
 
-A delivery-customization Function could still sort or rename shipping options using a precomputed date.
+A delivery-customization Function could still rename or reorder shipping options, using a date stored ahead of time in a cart attribute, since it can't call the service itself.
 
 **Caching follows how fast each input changes:**
 - **Rules, calendars, holidays and the method map** change when someone publishes them. Hold them in memory and reload them as a versioned snapshot.
@@ -87,7 +87,7 @@ A delivery-customization Function could still sort or rename shipping options us
 - **Product-page quotes** can be cached per SKU, destination and method for a few minutes.
 - **Checkout** recomputes.
 
-**If the service is down or slow** (say >300 ms), checkout must not block. Fall back to a conservative, category-level message ("usually delivered in X–Y business days", from history), and send the firm date in the confirmation email once the service is back.
+**If the service is down or slow** (I'd set a budget of about 300 ms), checkout must not block. Fall back to a conservative, category-level message ("usually delivered in X–Y business days", from history), and send the firm date in the confirmation email once the service is back.
 
 ## What Helios should know about the data
 
