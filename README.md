@@ -1,5 +1,7 @@
 # Helios Instruments — Delivery Date Service
 
+> **Submission:** this is the original brief, left as it was. For what I changed, how to run it (all 42 tests pass) and the D1/D2 decisions, see [WRITEUP.md](WRITEUP.md) and [decisions.md](decisions.md).
+
 You've inherited a service. Your job is to make it work right, and with new requirements.
 
 Read the case study deck first — it has the business context. This file is the
