@@ -122,7 +122,7 @@ the reasoning can be argued with.
     Category level is used because MAT-007 → APAC has only 2 historical backorders.
   - **Customer message** (in the line notes): "Currently out of stock. Usually ships within about 3 weeks. We'll email you a confirmed delivery date as soon as restock is scheduled."
   - **When stock is scheduled,** the line is quoted normally, so the "confirmed date" email comes from the same service.
-- **Indicative result for D2 (worked by hand; to be confirmed by the implementation):** pick date Fri 2026-09-04 at WH-CN (10:30 Shanghai, before the 11:00 cutoff), + 17 days = 2026-09-21, + 6 WH-CN business days = **about 2026-09-28**.
+- **Indicative result for D2 (worked by hand; confirmed by the implementation and the D2 test):** pick date Fri 2026-09-04 at WH-CN (10:30 Shanghai, before the 11:00 cutoff), + 17 days = 2026-09-21, + 6 WH-CN business days = **about 2026-09-28**.
 - **Why:** any firm date would be invented, and false promises are the problem this service exists to fix. A plain "no date" is honest but gives the customer nothing to plan with. The indicative date is backed by data and labelled as an estimate, so it informs without becoming a promise.
 - **Trade-offs accepted:**
   - **History may understate the wait.** Past backorders presumably had restock coming; a SKU with nothing scheduled may be discontinued or have a supplier problem.
